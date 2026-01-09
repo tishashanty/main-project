@@ -1,0 +1,237 @@
+{% extends 'user_dashboard/base.html' %}
+
+{% block title %}Add Worker - SWCMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-10">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-0">🛠️ Add New Worker</h4>
+                            <small>Register a new waste collection worker to the system</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Account Information Section -->
+                        <div class="mb-4">
+                            <h5 class="text-muted mb-3">
+                                <i class="fas fa-user-circle"></i> Account Information
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.username.id_for_label }}" class="form-label">Username *</label>
+                                    {{ form.username }}
+                                    {% if form.username.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.username.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Username for login (unique)</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label">Email Address *</label>
+                                    {{ form.email }}
+                                    {% if form.email.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.email.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Valid email address for notifications</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Security Section -->
+                        <div class="mb-4">
+                            <h5 class="text-muted mb-3">
+                                <i class="fas fa-lock"></i> Security
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.password.id_for_label }}" class="form-label">Password *</label>
+                                    {{ form.password }}
+                                    {% if form.password.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.password.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Strong password required</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.confirm_password.id_for_label }}" class="form-label">Confirm Password *</label>
+                                    {{ form.confirm_password }}
+                                    {% if form.confirm_password.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.confirm_password.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Re-enter password to confirm</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Worker Assignment Section -->
+                        <div class="mb-4">
+                            <h5 class="text-muted mb-3">
+                                <i class="fas fa-map-marker-alt"></i> Assigned Location
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.panchayath.id_for_label }}" class="form-label">Panchayath/Municipality *</label>
+                                    {{ form.panchayath }}
+                                    {% if form.panchayath.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.panchayath.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Select the panchayath where this worker will operate</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.ward.id_for_label }}" class="form-label">Ward *</label>
+                                    {{ form.ward }}
+                                    {% if form.ward.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.ward.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Select the ward for assignment</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Information Section -->
+                        <div class="mb-4">
+                            <h5 class="text-muted mb-3">
+                                <i class="fas fa-phone"></i> Contact Information
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.mobile_number.id_for_label }}" class="form-label">Mobile Number *</label>
+                                    {{ form.mobile_number }}
+                                    {% if form.mobile_number.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.mobile_number.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">10-digit mobile number for contact</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.location.id_for_label }}" class="form-label">Address/Location</label>
+                                    {{ form.location }}
+                                    {% if form.location.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.location.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Residential address (optional)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'admin_users' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-info btn-lg text-white">
+                                <i class="fas fa-user-tie"></i> Add Worker
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 8px;
+    }
+
+    .card-header {
+        border-radius: 8px 8px 0 0;
+        padding: 1.5rem;
+    }
+
+    .card-header small {
+        opacity: 0.9;
+        display: block;
+        margin-top: 0.25rem;
+    }
+
+    .form-control, .form-select {
+        border-radius: 6px;
+        border: 1px solid #e0e0e0;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #17a2b8;
+        box-shadow: 0 0 0 0.2rem rgba(23, 162, 184, 0.25);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    h5 {
+        color: #555;
+        font-weight: 600;
+    }
+
+    h5 i {
+        color: #17a2b8;
+        margin-right: 0.5rem;
+    }
+
+    .btn {
+        border-radius: 6px;
+        padding: 0.6rem 1.5rem;
+        font-weight: 500;
+    }
+
+    .btn-info {
+        background-color: #17a2b8;
+        border-color: #17a2b8;
+    }
+
+    .btn-info:hover {
+        background-color: #138496;
+        border-color: #138496;
+    }
+
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    .alert {
+        border-radius: 6px;
+        border: none;
+    }
+</style>
+{% endblock %}

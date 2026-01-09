@@ -1,0 +1,386 @@
+{% extends 'user_dashboard/base.html' %}
+
+{% block title %}Admin Payment Management - SWCMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="dashboard-header">
+        <h1>Payment Management</h1>
+        <p class="lead">View and manage all payments in the system.</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Total Payments</h6>
+                    <div class="stats-number">{{ total_payments }}</div>
+                    <div class="stats-label">ALL TIME</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Completed</h6>
+                    <div class="stats-number text-success">{{ completed_payments }}</div>
+                    <div class="stats-label">₹{{ completed_amount|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Pending</h6>
+                    <div class="stats-number text-warning">{{ pending_payments }}</div>
+                    <div class="stats-label">₹{{ pending_amount|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Failed</h6>
+                    <div class="stats-number text-danger">{{ failed_payments }}</div>
+                    <div class="stats-label">TRANSACTIONS</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Method Stats -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Payment Method Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Online Payments (Razorpay)</span>
+                            <strong>{{ online_payments }}</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" role="progressbar" 
+                                 style="width: {{ online_percentage }}%">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Cash Payments</span>
+                            <strong>{{ cash_payments }}</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" role="progressbar" 
+                                 style="width: {{ cash_percentage }}%">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Payment Status Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Completed</span>
+                            <strong class="text-success">{{ completed_payments }}</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" role="progressbar" 
+                                 style="width: {{ completed_percentage }}%">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Pending</span>
+                            <strong class="text-warning">{{ pending_payments }}</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-warning" role="progressbar" 
+                                 style="width: {{ pending_percentage }}%">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Failed</span>
+                            <strong class="text-danger">{{ failed_payments }}</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-danger" role="progressbar" 
+                                 style="width: {{ failed_percentage }}%">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Filters</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="panchayath-filter" class="form-label">Panchayath</label>
+                    <select class="form-select" id="panchayath-filter" name="panchayath">
+                        <option value="">All Panchayaths</option>
+                        {% for panchayath in all_panchayaths %}
+                            <option value="{{ panchayath.id }}" {% if panchayath_filter|stringformat:"s" == panchayath.id|stringformat:"s" %}selected{% endif %}>
+                                {{ panchayath.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="status-filter" class="form-label">Status</label>
+                    <select class="form-select" id="status-filter" name="status">
+                        <option value="">All Status</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                        <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Failed</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="method-filter" class="form-label">Payment Method</label>
+                    <select class="form-select" id="method-filter" name="method">
+                        <option value="">All Methods</option>
+                        <option value="online" {% if payment_method_filter == 'online' %}selected{% endif %}>Online (Razorpay)</option>
+                        <option value="cash" {% if payment_method_filter == 'cash' %}selected{% endif %}>Cash</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label>&nbsp;</label>
+                    <div>
+                        <button type="submit" class="btn btn-primary">Apply Filters</button>
+                        <a href="{% url 'admin_payment_management' %}" class="btn btn-secondary">Clear Filters</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Panchayath/Municipality Breakdown -->
+    {% if panchayath_payments %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">💰 Revenue by Panchayath/Municipality</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for panchayath in panchayath_payments %}
+                <div class="col-md-6 mb-3">
+                    <div class="card border-left-info">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="card-title mb-0">{{ panchayath.name }}</h6>
+                                <a href="?panchayath={{ panchayath.id }}" class="btn btn-sm btn-outline-primary">View Wards</a>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-muted">Total Amount</small>
+                                    <h5 class="text-info">₹{{ panchayath.amount|floatformat:2 }}</h5>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Transactions</small>
+                                    <h5 class="text-primary">{{ panchayath.count }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Ward Breakdown (when Panchayath is selected) -->
+    {% if ward_payments %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">🏘️ Revenue by Ward</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for ward in ward_payments %}
+                <div class="col-md-6 mb-3">
+                    <div class="card border-left-success">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ ward.name }}</h6>
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-muted">Total Amount</small>
+                                    <h5 class="text-success">₹{{ ward.amount|floatformat:2 }}</h5>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Transactions</small>
+                                    <h5 class="text-primary">{{ ward.count }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Payments Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">All Payments</h5>
+        </div>
+        <div class="card-body">
+            {% if payments %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>User</th>
+                                <th>Request ID</th>
+                                <th>Waste Type</th>
+                                <th>Amount (₹)</th>
+                                <th>Payment Method</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                                <tr>
+                                    <td><strong>#{{ payment.id }}</strong></td>
+                                    <td>
+                                        <div class="user-info">
+                                            <div>{{ payment.user.get_full_name|default:payment.user.username }}</div>
+                                            <small class="text-muted">{{ payment.user.email }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <code>{{ payment.pickup_request.request_id.hex|slice:":8" }}</code>
+                                    </td>
+                                    <td>{{ payment.pickup_request.get_waste_type_display }}</td>
+                                    <td><strong>₹{{ payment.amount|floatformat:2 }}</strong></td>
+                                    <td>
+                                        {% if payment.razorpay_payment_id == 'cash' %}
+                                            <span class="badge bg-success">Cash</span>
+                                        {% else %}
+                                            <span class="badge bg-info">Online</span>
+                                            {% if payment.razorpay_payment_id %}
+                                                <br><small class="text-muted">{{ payment.razorpay_payment_id|slice:":12" }}...</small>
+                                            {% endif %}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if payment.status == 'completed' %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% elif payment.status == 'refunded' %}
+                                            <span class="badge bg-info">Refunded</span>
+                                        {% elif payment.status == 'pending' %}
+                                            <span class="badge bg-warning">Pending</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Failed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>{{ payment.created_at|date:"M d, Y" }}</small><br>
+                                        <small class="text-muted">{{ payment.created_at|time:"H:i" }}</small>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Summary Footer -->
+                <div class="row mt-4 pt-3 border-top">
+                    <div class="col-md-6">
+                        <h6>Summary</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Total Records:</strong> {{ payments|length }}</li>
+                            <li><strong>Completed Amount:</strong> ₹{{ completed_amount|default:"0.00"|floatformat:2 }}</li>
+                            <li><strong>Refunded Amount:</strong> ₹{{ refunded_amount|default:"0.00"|floatformat:2 }}</li>
+                            <li><strong>Net Revenue:</strong> ₹{{ total_completed_amount|default:"0.00"|floatformat:2 }}</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center py-4">
+                    <h5>No payments found</h5>
+                    <p class="mb-0">There are no payments matching your filters.</p>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-card {
+        border-left: 4px solid #007bff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    .stats-number {
+        font-size: 2em;
+        font-weight: bold;
+        color: #333;
+        margin: 10px 0;
+    }
+    
+    .stats-label {
+        font-size: 0.85em;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .user-info {
+        line-height: 1.4;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(0,123,255,0.05);
+    }
+    
+    .border-left-info {
+        border-left: 4px solid #17a2b8;
+    }
+    
+    .border-left-success {
+        border-left: 4px solid #28a745;
+    }
+    
+    .border-left-info:hover,
+    .border-left-success:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transform: translateY(-2px);
+        transition: all 0.3s ease;
+    }
+</style>
+{% endblock %}

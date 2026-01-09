@@ -1,0 +1,426 @@
+{% extends 'user_dashboard/base.html' %}
+
+{% block title %}My Feedback & Replies - SWCMS{% endblock %}
+
+{% block content %}
+<div class="feedback-replies-container">
+    <!-- Header Section -->
+    <div class="feedback-replies-header">
+        <div class="header-content">
+            <h1>💬 My Feedback & Replies</h1>
+            <p class="header-subtitle">View your submitted feedback and admin/worker responses</p>
+        </div>
+        <a href="{% url 'feedback' %}" class="btn btn-new-feedback">+ Submit New Feedback</a>
+    </div>
+
+    <!-- Feedback List -->
+    <div class="feedback-replies-card">
+        {% if feedbacks %}
+            <div class="feedbacks-count">
+                <span class="badge badge-count">{{ feedbacks|length }} Total</span>
+            </div>
+
+            <div class="feedback-replies-list">
+                {% for feedback in feedbacks %}
+                    <div class="feedback-reply-item">
+                        <!-- Feedback Header -->
+                        <div class="feedback-reply-header">
+                            <div class="feedback-title-section">
+                                <h5 class="feedback-title">{{ feedback.subject }}</h5>
+                                <div class="feedback-badges">
+                                    {% if feedback.is_complaint %}
+                                        <span class="badge badge-complaint">⚠️ Complaint</span>
+                                    {% else %}
+                                        <span class="badge badge-feedback">💬 Feedback</span>
+                                    {% endif %}
+                                    <span class="badge {% if feedback.status == 'pending' %}badge-pending{% elif feedback.status == 'resolved' %}badge-resolved{% else %}badge-unknown{% endif %}">
+                                        {% if feedback.status == 'pending' %}
+                                            ⏳ Pending
+                                        {% elif feedback.status == 'resolved' %}
+                                            ✓ Resolved
+                                        {% else %}
+                                            {{ feedback.get_status_display }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="feedback-date">{{ feedback.created_at|date:"d M, Y H:i" }}</div>
+                        </div>
+
+                        <!-- Your Message -->
+                        <div class="feedback-message-section">
+                            <div class="message-label">📝 Your Message:</div>
+                            <div class="message-content user-message">
+                                {{ feedback.message }}
+                            </div>
+                        </div>
+
+                        <!-- Admin/Worker Reply (if exists) -->
+                        {% if feedback.response %}
+                            <div class="feedback-reply-section">
+                                <div class="reply-label">💌 Admin Reply:</div>
+                                <div class="message-content admin-message">
+                                    {{ feedback.response }}
+                                </div>
+                            </div>
+                        {% else %}
+                            {% if feedback.status == 'pending' %}
+                                <div class="no-reply-message">
+                                    <span class="no-reply-icon">⏳</span>
+                                    <span class="no-reply-text">Awaiting admin/worker response...</span>
+                                </div>
+                            {% else %}
+                                <div class="no-reply-message resolved">
+                                    <span class="no-reply-icon">✓</span>
+                                    <span class="no-reply-text">This feedback has been resolved.</span>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+
+                        <!-- Additional Info -->
+                        <div class="feedback-info-row">
+                            {% if feedback.ward %}
+                                <div class="info-item">
+                                    <span class="info-label">📍 Ward:</span>
+                                    <span class="info-value">{{ feedback.ward.name }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state-feedback">
+                <div class="empty-icon">📭</div>
+                <h5>No Feedback Yet</h5>
+                <p>You haven't submitted any feedback yet. Share your thoughts and concerns with us!</p>
+                <a href="{% url 'feedback' %}" class="btn btn-primary">Submit Feedback Now</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .feedback-replies-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .feedback-replies-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 30px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .header-content h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .header-subtitle {
+        font-size: 1rem;
+        opacity: 0.95;
+        margin: 10px 0 0 0;
+    }
+
+    .btn-new-feedback {
+        background: white;
+        color: #667eea;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .btn-new-feedback:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        background: #f8f9ff;
+    }
+
+    .feedback-replies-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .feedbacks-count {
+        margin-bottom: 20px;
+    }
+
+    .badge-count {
+        background: #667eea;
+        color: white;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+    }
+
+    .feedback-replies-list {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .feedback-reply-item {
+        background: #f8f9ff;
+        border: 2px solid #e0e5ff;
+        border-radius: 15px;
+        padding: 25px;
+        transition: all 0.3s ease;
+    }
+
+    .feedback-reply-item:hover {
+        border-color: #667eea;
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.15);
+    }
+
+    .feedback-reply-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e0e5ff;
+    }
+
+    .feedback-title-section {
+        flex: 1;
+    }
+
+    .feedback-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0 0 10px 0;
+    }
+
+    .feedback-badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .feedback-badges .badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .badge-complaint {
+        background: #fff5f5;
+        color: #c53030;
+        border: 1px solid #feb2b2;
+    }
+
+    .badge-feedback {
+        background: #edf2f7;
+        color: #2d3748;
+        border: 1px solid #cbd5e0;
+    }
+
+    .badge-pending {
+        background: #fffaf0;
+        color: #c05621;
+        border: 1px solid #fbd38d;
+    }
+
+    .badge-resolved {
+        background: #f0fff4;
+        color: #22543d;
+        border: 1px solid #9ae6b4;
+    }
+
+    .feedback-date {
+        color: #718096;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        margin-left: 20px;
+    }
+
+    .feedback-message-section {
+        margin-bottom: 20px;
+    }
+
+    .message-label,
+    .reply-label {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+    }
+
+    .message-content {
+        padding: 15px;
+        border-radius: 10px;
+        line-height: 1.6;
+        color: #4a5568;
+        font-size: 0.95rem;
+        word-wrap: break-word;
+    }
+
+    .user-message {
+        background: white;
+        border-left: 4px solid #667eea;
+    }
+
+    .admin-message {
+        background: #f0fff4;
+        border-left: 4px solid #48bb78;
+    }
+
+    .feedback-reply-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px dashed #cbd5e0;
+    }
+
+    .no-reply-message {
+        padding: 15px;
+        background: #fef3c7;
+        border-left: 4px solid #f59e0b;
+        border-radius: 10px;
+        color: #92400e;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .no-reply-message.resolved {
+        background: #d1fae5;
+        border-left-color: #10b981;
+        color: #065f46;
+    }
+
+    .no-reply-icon {
+        font-size: 1.3rem;
+    }
+
+    .no-reply-text {
+        font-weight: 500;
+    }
+
+    .feedback-info-row {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e0e5ff;
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+    .info-label {
+        color: #718096;
+        font-weight: 600;
+    }
+
+    .info-value {
+        color: #2d3748;
+    }
+
+    .empty-state-feedback {
+        text-align: center;
+        padding: 60px 30px;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+
+    .empty-state-feedback h5 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin: 0 0 10px 0;
+    }
+
+    .empty-state-feedback p {
+        color: #718096;
+        margin: 0 0 25px 0;
+        font-size: 1rem;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-block;
+        text-decoration: none;
+    }
+
+    .btn-primary:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .feedback-replies-header {
+            flex-direction: column;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .header-content h1 {
+            font-size: 1.8rem;
+        }
+
+        .btn-new-feedback {
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .feedback-replies-card {
+            padding: 20px;
+        }
+
+        .feedback-reply-header {
+            flex-direction: column;
+        }
+
+        .feedback-date {
+            margin-left: 0;
+            margin-top: 10px;
+        }
+
+        .feedback-reply-item {
+            padding: 15px;
+        }
+
+        .message-content {
+            padding: 12px;
+        }
+
+        .feedback-info-row {
+            flex-direction: column;
+            gap: 10px;
+        }
+    }
+</style>
+{% endblock %}

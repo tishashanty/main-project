@@ -1,0 +1,96 @@
+{% extends 'user_dashboard/base.html' %}
+
+{% block title %}Admin Dashboard - SWCMS{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+	<h1>Admin Dashboard</h1>
+	<p class="lead">Manage all aspects of the Smart Waste Collection & Management System.</p>
+</div>
+
+<div class="row">
+	<div class="col-md-3">
+		<div class="card stats-card">
+			<div class="card-body text-center">
+				<h5 class="card-title">Total Users</h5>
+				<div class="stats-number">{{ total_users }}</div>
+				<div class="stats-label">REGISTERED</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-3">
+		<div class="card stats-card">
+			<div class="card-body text-center">
+				<h5 class="card-title">Total Pickups</h5>
+				<div class="stats-number">{{ total_pickups }}</div>
+				<div class="stats-label">REQUESTED</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-3">
+		<div class="card stats-card">
+			<div class="card-body text-center">
+				<h5 class="card-title">Pending Pickups</h5>
+				<div class="stats-number">{{ pending_pickups }}</div>
+				<div class="stats-label">WAITING</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-3">
+		<div class="card stats-card">
+			<div class="card-body text-center">
+				<h5 class="card-title">Completed Pickups</h5>
+				<div class="stats-number">{{ completed_pickups }}</div>
+				<div class="stats-label">DONE</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row mt-4">
+	<div class="col-md-6">
+		<div class="card stats-card">
+			<div class="card-body text-center">
+				<h5 class="card-title">Total Feedbacks</h5>
+				<div class="stats-number">{{ total_feedbacks }}</div>
+				<div class="stats-label">SUBMITTED</div>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-6">
+		<div class="card stats-card">
+			<div class="card-body text-center">
+				<h5 class="card-title">Pending Feedbacks</h5>
+				<div class="stats-number">{{ pending_feedbacks }}</div>
+				<div class="stats-label">UNRESOLVED</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="row mt-4">
+	<div class="col-md-6">
+		<div class="card stats-card">
+			<div class="card-body text-center">
+				<h5 class="card-title">Total Payments</h5>
+				<div class="stats-number">{{ total_payments }}</div>
+				<div class="stats-label">TRANSACTIONS</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="mt-4">
+	<h3>Admin Tools</h3>
+	<div class="row">
+		<div class="col-md-3 mb-3"><a href="{% url 'admin_users' %}" class="btn btn-primary w-100">Manage Users</a></div>
+		<div class="col-md-3 mb-3"><a href="{% url 'admin_feedbacks' %}" class="btn btn-primary w-100">Manage Feedbacks</a></div>
+		<div class="col-md-3 mb-3"><a href="{% url 'admin_payment_management' %}" class="btn btn-primary w-100">Payments</a></div>
+		<div class="col-md-3 mb-3"><a href="{% url 'admin_rewards' %}" class="btn btn-primary w-100">Rewards</a></div>
+		<div class="col-md-3 mb-3"><a href="{% url 'admin_wards' %}" class="btn btn-primary w-100">Wards</a></div>
+		<div class="col-md-3 mb-3"><a href="{% url 'admin_panchayath' %}" class="btn btn-info w-100">Manage Panchayaths</a></div>
+		<div class="col-md-3 mb-3"><a href="{% url 'admin_wards_management' %}" class="btn btn-info w-100">Manage Wards Details</a></div>
+	</div>
+</div>
+
+{% endblock %}

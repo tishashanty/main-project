@@ -1,0 +1,128 @@
+{% extends 'user_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - SWCMS{% endblock %}
+
+{% block content %}
+<!-- Dashboard Content -->
+<div class="dashboard-header">
+    <h1>🌱 Smart Waste Collection Dashboard</h1>
+    <p class="lead">Manage your waste collection efficiently and earn rewards!</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="stats-card">
+            <div class="card-body text-center p-4">
+                <h6 class="stats-card-title">Reward Points</h6>
+                <div class="stats-card-value">{{ reward_points }}</div>
+                <div class="stats-label">POINTS EARNED</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stats-card">
+            <div class="card-body text-center p-4">
+                <h6 class="stats-card-title">Upcoming Pickups</h6>
+                <div class="stats-card-value">{{ upcoming_pickups|length }}</div>
+                <div class="stats-label">SCHEDULED</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stats-card">
+            <div class="card-body text-center p-4">
+                <h6 class="stats-card-title">Total Pickups</h6>
+                <div class="stats-card-value">{{ total_pickups }}</div>
+                <div class="stats-label">COMPLETED</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pickup Lists -->
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Upcoming Pickups</h5>
+                    <span class="badge bg-primary">{{ upcoming_pickups|length }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if upcoming_pickups %}
+                    <div class="list-group list-group-flush">
+                        {% for pickup in upcoming_pickups %}
+                            <div class="list-group-item px-0 py-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-2">{{ pickup.get_waste_type_display }}</h6>
+                                        <p class="text-muted mb-2">📅 {{ pickup.schedule_date_time|date:"M d, Y H:i" }}</p>
+                                        <span class="badge {% if pickup.status == 'pending' %}bg-warning{% elif pickup.status == 'confirmed' %}bg-info{% elif pickup.status == 'completed' %}bg-success{% else %}bg-secondary{% endif %}">
+                                            {{ pickup.get_status_display }}
+                                        </span>
+                                    </div>
+                                    <a href="{% url 'pickup_detail' pickup.pk %}" class="btn btn-sm btn-primary ms-2">View</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted mb-0">📭 No upcoming pickups scheduled</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Pickups</h5>
+                    <span class="badge bg-secondary">{{ previous_pickups|length }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if previous_pickups %}
+                    <div class="list-group list-group-flush">
+                        {% for pickup in previous_pickups %}
+                            <div class="list-group-item px-0 py-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-2">{{ pickup.get_waste_type_display }}</h6>
+                                        <p class="text-muted mb-2">📅 {{ pickup.schedule_date_time|date:"M d, Y H:i" }}</p>
+                                        <span class="badge {% if pickup.status == 'completed' %}bg-success{% elif pickup.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                            {{ pickup.get_status_display }}
+                                        </span>
+                                    </div>
+                                    <a href="{% url 'pickup_detail' pickup.pk %}" class="btn btn-sm btn-primary ms-2">View</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted mb-0">📭 Your pickup history will appear here</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="row mt-2">
+    <div class="col-12">
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'request_pickup' %}" class="btn btn-success btn-lg">+ Request New Pickup</a>
+            <a href="{% url 'request_management' %}" class="btn btn-info btn-lg">📋 Manage Requests</a>
+            <a href="{% url 'feedback' %}" class="btn btn-secondary btn-lg">💬 Send Feedback</a>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
